@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дневник путешествий</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo" role="banner">Дневник путешествий</div>
+            <nav aria-label="Основное меню">
+                <ul>
+                    <li><a href="#" id="home-link" role="button">Главная</a></li>
+                    <li><a href="#" id="my-trips-link" role="button">Мои путешествия</a></li>
+                    <li><a href="#" id="add-trip-link" role="button">Добавить путешествие</a></li>
+                    <li><a href="#" id="login-link" role="button">Войти</a></li>
+                    <li><a href="#" id="register-link" role="button">Регистрация</a></li>
+                    <li><a href="#" id="logout-link" style="display: none;" role="button">Выйти</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-content">
+            <h1 id="hero-title">В поисках приключений</h1>
+            <p>Делимся путешествиями. Объединяем сердца</p>
+            <button class="btn btn-primary" id="hero-cta">Путешествуй прямо сейчас!</button>
+        </div>
+    </section>
+
+    <div class="container">
+        <h2 class="section-title">Последние путешествия</h2>
+        <div class="trips-grid" id="trips-container" role="list" aria-label="Список путешествий">
+            <!-- Здесь будут отображаться карточки путешествий -->
+        </div>
+        <div class="pagination" id="pagination-container" role="navigation" aria-label="Навигация по страницам">
+            <!-- Здесь будет пагинация -->
+        </div>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div class="modal" id="register-modal" role="dialog" aria-labelledby="register-title" aria-modal="true">
+        <div class="modal-content">
+            <button class="close-modal" aria-label="Закрыть окно регистрации">&times;</button>
+            <h2 id="register-title">Регистрация</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="reg-username">Имя пользователя</label>
+                    <input type="text" id="reg-username" required aria-required="true">
+                    <div class="form-error" id="reg-username-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" required aria-required="true">
+                    <div class="form-error" id="reg-email-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Пароль</label>
+                    <input type="password" id="reg-password" required aria-required="true">
+                    <div class="form-error" id="reg-password-error"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно входа -->
+    <div class="modal" id="login-modal" role="dialog" aria-labelledby="login-title" aria-modal="true">
+        <div class="modal-content">
+            <button class="close-modal" aria-label="Закрыть окно входа">&times;</button>
+            <h2 id="login-title">Вход</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required aria-required="true">
+                    <div class="form-error" id="login-email-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Пароль</label>
+                    <input type="password" id="login-password" required aria-required="true">
+                    <div class="form-error" id="login-password-error"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Войти</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления путешествия -->
+    <div class="modal" id="add-trip-modal" role="dialog" aria-labelledby="add-trip-title" aria-modal="true">
+        <div class="modal-content">
+            <button class="close-modal" aria-label="Закрыть окно добавления путешествия">&times;</button>
+            <h2 id="add-trip-title">Добавить путешествие</h2>
+            <form id="add-trip-form">
+                <div class="form-group">
+                    <label for="trip-title">Название путешествия</label>
+                    <input type="text" id="trip-title" required aria-required="true">
+                    <div class="form-error" id="trip-title-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="trip-description">Описание</label>
+                    <textarea id="trip-description" required aria-required="true"></textarea>
+                    <div class="form-error" id="trip-description-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="trip-location">Местоположение</label>
+                    <input type="text" id="trip-location" required aria-required="true">
+                    <div id="map"></div>
+                    <small>Выберите местоположение на карте</small>
+                    <div class="form-error" id="trip-location-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="trip-cost">Стоимость путешествия (руб.)</label>
+                    <input type="number" id="trip-cost" required aria-required="true" min="0">
+                    <div class="form-error" id="trip-cost-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="trip-images">Изображения (не более 5 файлов, до 5MB каждый)</label>
+                    <input type="file" id="trip-images" multiple accept="image/*" aria-describedby="image-help">
+                    <div class="progress-container" id="image-progress">
+                        <p>Загрузка изображений: <span id="progress-text">0%</span></p>
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <div class="form-error" id="trip-images-error"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Добавить путешествие</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра путешествия -->
+    <div class="modal" id="view-trip-modal" role="dialog" aria-labelledby="view-trip-title" aria-modal="true">
+        <div class="modal-content">
+            <button class="close-modal" aria-label="Закрыть окно просмотра путешествия">&times;</button>
+            <div id="trip-details">
+                <!-- Здесь будут отображаться детали путешествия -->
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification" role="alert" aria-live="assertive"></div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Дневник путешествий. Сёмин Илья Николаевич.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
